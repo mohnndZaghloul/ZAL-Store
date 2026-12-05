@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition, useState } from "react";
+import { useTransition, useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,14 @@ import {
   DiscountValidation,
   validateDiscountCode,
 } from "@/actions/discount-action";
-import { useRef } from "react";
+
+declare global {
+  interface Window {
+    fbq?: (
+      ...args: any[]
+    ) => void;
+  }
+}
 
 export default function CheckoutForm({
   variantId,
@@ -44,6 +51,7 @@ export default function CheckoutForm({
   const [successOrderId, setSuccessOrderId] = useState<string | null>(null);
   const checkoutIdRef = useRef<string | null>(null);
 const checkoutStartedRef = useRef(false);
+const purchaseTrackedRef = useRef(false);
 
   const [isApplyingDiscount, startDiscountTransition] = useTransition();
   const [discountResult, setDiscountResult] =
@@ -131,6 +139,45 @@ const onSubmit = (values: CheckoutFormValues) => {
     );
 
     if (result?.success && result.orderId) {
+      console.log("PURCHASE DATA:", result.purchaseData);
+      const trackPurchase = () => {
+        if (
+          purchaseTrackedRef.current ||
+          !window.fbq ||
+          !result.purchaseData
+        ) {
+          return;
+        }
+
+        purchaseTrackedRef.current = true;
+
+        window.fbq(
+          "track",
+          "Purchase",
+          {
+            content_ids: result.purchaseData.contentIds,
+            contents: result.purchaseData.contents,
+            content_type: "product",
+            num_items: result.purchaseData.numItems,
+            value: result.purchaseData.value,
+            currency: result.purchaseData.currency,
+          },
+          {
+            eventID: result.orderId,
+          },
+        );
+      };
+
+      if (window.fbq) {
+        trackPurchase();
+      } else {
+        window.addEventListener(
+          "meta-pixel-ready",
+          trackPurchase,
+          { once: true },
+        );
+      }
+
       setSuccessOrderId(result.orderId);
       return;
     }

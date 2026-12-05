@@ -10,6 +10,13 @@ import { useCartStore } from "@/store/cart";
 import { useAddToCart } from "@/hooks/useCart";
 import { useRouter } from "next/navigation";
 import SizeGuideDialog from "@/components/layout/footer/SizeGuideDialog";
+import { getEffectivePrice } from "@/lib/pricing";
+
+declare global {
+  interface Window {
+    fbq?: (...args: any[]) => void;
+  }
+}
 
 type AddToCartSectionProps = {
   product: Product_TP;
@@ -43,6 +50,11 @@ export default function AddToCartSection({
   const maxQuantity = selectedVariant?.stock ?? 0;
   const isBusy = addMutation.isPending;
 
+  const unitPrice = getEffectivePrice(
+    product.price,
+    product.discountPercent,
+  );
+
   const handleSelectVariant = (id: string) => {
     setVariantId(id);
     setQuantity(1);
@@ -70,6 +82,24 @@ export default function AddToCartSection({
       });
 
       setCartCount(cartCount + quantity);
+
+      // Meta Pixel: AddToCart
+      if (window.fbq) {
+        window.fbq("track", "AddToCart", {
+          content_ids: [product.id.toString()],
+          content_name: product.title,
+          content_type: "product",
+          contents: [
+            {
+              id: product.id.toString(),
+              quantity,
+              item_price: Number(unitPrice),
+            },
+          ],
+          value: Number((unitPrice * quantity).toFixed(2)),
+          currency: "EGP",
+        });
+      }
     } catch (error) {
       console.error("Could not add product to cart:", error);
     }

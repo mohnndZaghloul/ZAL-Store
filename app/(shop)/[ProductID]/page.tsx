@@ -7,6 +7,7 @@ import SimilarProducts from "@/components/shop/SimilarProducts";
 import AddToCartSection from "@/components/shop/AddToCartSection";
 import { getEffectivePrice, isOnSale } from "@/lib/pricing";
 import Image from "next/image";
+import ViewContentTracker from "@/components/analytics/ViewContentTracker";
 
 export const dynamic = "force-dynamic";
 
@@ -48,11 +49,20 @@ export default async function ProductDetailsPage({ params }: Props_TP) {
   const product = await getProductById(ProductID);
 
   if (!product) notFound();
+  const effectivePrice = getEffectivePrice(
+    product.price,
+    product.discountPercent,
+  );
 
   const categoryName = product.categories?.[0]?.name ?? "";
 const categoryId = product.categories?.[0]?.id;
   return (
     <main className="container my-8 space-y-8">
+      <ViewContentTracker
+  productId={product.id.toString()}
+  productName={product.title}
+  price={effectivePrice}
+/>
 <section className="grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-6 lg:gap-8 items-start">
 
         {/* Mobile Gallery */}
@@ -85,6 +95,17 @@ const categoryId = product.categories?.[0]?.id;
             </h3>
 
             <h2 className="text-2xl uppercase">{product.title}</h2>
+            {product.gender && (
+  <div className="mt-2">
+    <span className="inline-flex items-center rounded-full border border-gray-300 px-3 py-1 text-xs font-medium tracking-wider">
+      {product.gender === "UNISEX"
+        ? "UNISEX"
+        : product.gender === "MEN"
+          ? "MEN"
+          : "WOMEN"}
+    </span>
+  </div>
+)}
 
             <div className="flex items-center gap-3 mt-3 flex-wrap">
               {isOnSale(product.discountPercent) ? (

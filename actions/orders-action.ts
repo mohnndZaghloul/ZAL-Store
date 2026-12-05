@@ -14,12 +14,24 @@ import {
   sendAdminNewOrderEmail,
 } from "@/lib/email";
 import { cookies } from "next/headers";
+export type PurchaseTrackingData = {
+  value: number;
+  currency: string;
+  contentIds: string[];
+  contents: {
+    id: string;
+    quantity: number;
+    item_price: number;
+  }[];
+  numItems: number;
+};
 
 export type OrderActionState = {
   errors?: Record<string, string[]>;
   message?: string;
   success?: boolean;
   orderId?: string;
+  purchaseData?: PurchaseTrackingData;
 };
 
 export async function createOrder(
@@ -52,26 +64,31 @@ export async function createOrder(
 
   let discountCodeId: string | undefined;
   let discountAmount = 0;
+
   if (parsed.data.discountCode) {
     const discountResult = await validateDiscountCode(
       parsed.data.discountCode,
       checkoutData.subtotal,
     );
+
     if (!discountResult.valid) {
       return { message: discountResult.message };
     }
+
     discountCodeId = discountResult.discountCodeId;
     discountAmount = discountResult.discountAmount;
   }
 
+  // Final amount including shipping and discount
+  const orderAmount =
+    Math.round(checkoutData.subtotal) + shippingFee - discountAmount;
   let orderId: string;
   try {
     orderId = await prisma.$transaction(async (tx) => {
       const order = await tx.order.create({
         data: {
           userId: user?.id,
-          amount:
-            Math.round(checkoutData.subtotal) + shippingFee - discountAmount,
+          amount: orderAmount,
           shippingFee,
           paymentMethod: parsed.data.paymentMethod,
           discountCodeId,
@@ -200,10 +217,7 @@ export async function createOrder(
     city: parsed.data.city,
     phone: parsed.data.phone,
     paymentMethod: parsed.data.paymentMethod,
-    amount:
-      Math.round(checkoutData.subtotal) +
-      shippingFee -
-      discountAmount,
+    amount: orderAmount,
   });
 
   try {
@@ -211,10 +225,7 @@ export async function createOrder(
       orderId,
       customerName: parsed.data.name,
       customerEmail: parsed.data.email,
-      amount:
-        Math.round(checkoutData.subtotal) +
-        shippingFee -
-        discountAmount,
+      amount: orderAmount,
       paymentMethod: parsed.data.paymentMethod,
     });
 
@@ -230,8 +241,25 @@ export async function createOrder(
   return {
     success: true,
     orderId,
+    purchaseData: {
+      value: orderAmount,
+      currency: "EGP",
+      contentIds: checkoutData.items.map((item) =>
+        item.productId.toString(),
+      ),
+      contents: checkoutData.items.map((item) => ({
+        id: item.productId.toString(),
+        quantity: item.quantity,
+        item_price: Number(item.price),
+      })),
+      numItems: checkoutData.items.reduce(
+        (sum, item) => sum + item.quantity,
+        0,
+      ),
+    },
   };
 }
+
 const orderWithItems = {
   include: {
     items: {
