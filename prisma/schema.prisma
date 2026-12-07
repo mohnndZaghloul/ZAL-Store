@@ -37,6 +37,7 @@ model Product {
   description     String
   price           Float
   discountPercent Float?           @default(0)
+  gender          Gender           @default(MEN)
   images          String[]
   tags            String[]         @default([])
   createAt        DateTime         @default(now())
@@ -238,6 +239,12 @@ enum PaymentMethod {
 enum DiscountType {
   PERCENTAGE
   FIXED
+}
+
+enum Gender {
+  MEN
+  WOMEN
+  UNISEX
 }
 
 model AnalyticsEvent {
