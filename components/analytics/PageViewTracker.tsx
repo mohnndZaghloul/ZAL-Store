@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -48,6 +47,8 @@ export default function PageViewTracker() {
       firstScript?.parentNode?.insertBefore(script, firstScript);
     }
 
+    if (typeof window.fbq !== "function") return;
+
     window.fbq("init", pixelId);
 
     setPixelReady(true);
@@ -58,9 +59,7 @@ export default function PageViewTracker() {
   useEffect(() => {
     if (!pathname) return;
 
-    const path = queryString
-      ? `${pathname}?${queryString}`
-      : pathname;
+    const path = queryString ? `${pathname}?${queryString}` : pathname;
 
     const controller = new AbortController();
 
@@ -84,9 +83,7 @@ export default function PageViewTracker() {
   useEffect(() => {
     if (!pixelReady || !pathname || !window.fbq) return;
 
-    const pageKey = queryString
-      ? `${pathname}?${queryString}`
-      : pathname;
+    const pageKey = queryString ? `${pathname}?${queryString}` : pathname;
 
     if (lastPageView.current === pageKey) return;
 

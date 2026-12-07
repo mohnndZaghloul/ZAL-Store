@@ -1,4 +1,9 @@
-import { OrderStatus, PaymentMethod, UserRole } from "@/generated/prisma/enums";
+import {
+  OrderStatus,
+  PaymentMethod,
+  UserRole,
+  Gender,
+} from "@/generated/prisma/enums";
 
 export type Product_TP = {
   id: string;
@@ -11,6 +16,7 @@ export type Product_TP = {
   createAt: Date;
   UpdateAt: Date;
   createdById: string | null;
+  gender: Gender;
   variants?: stock_TP[];
   actions?: string;
   categories?: {

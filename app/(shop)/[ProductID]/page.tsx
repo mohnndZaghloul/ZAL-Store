@@ -1,4 +1,3 @@
-
 import { Metadata } from "next";
 import { getAllProducts, getProductById } from "@/actions/products-actions";
 import { notFound } from "next/navigation";
@@ -55,38 +54,36 @@ export default async function ProductDetailsPage({ params }: Props_TP) {
   );
 
   const categoryName = product.categories?.[0]?.name ?? "";
-const categoryId = product.categories?.[0]?.id;
+  const categoryId = product.categories?.[0]?.id;
   return (
     <main className="container my-8 space-y-8">
       <ViewContentTracker
-  productId={product.id.toString()}
-  productName={product.title}
-  price={effectivePrice}
-/>
-<section className="grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-6 lg:gap-8 items-start">
-
+        productId={product.id.toString()}
+        productName={product.title}
+        price={effectivePrice}
+      />
+      <section className="grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-6 lg:gap-8 items-start">
         {/* Mobile Gallery */}
         <div className="md:hidden">
           <CustomCarousel images={product.images} />
         </div>
 
-       {/* Desktop Gallery: two images side by side */}
-<div className="hidden md:grid grid-cols-2 gap-3">
-  {product.images.map((image, index) => (
-    <div
-      key={`${image}-${index}`}
-      className="relative w-full aspect-[3/4] overflow-hidden bg-gray-50"
-    >
-      <Image
-        src={image}
-        alt={`${product.title} - image ${index + 1}`}
-        fill
-        sizes="(max-width: 1024px) 25vw, 25vw"
-        className="object-cover"
-      />
-    </div>
-  ))}
-</div>
+        {/* Desktop Gallery: two images side by side */}
+        <div className="hidden md:grid grid-cols-2 gap-3">
+          {product.images.map((image, index) => (
+            <div
+              key={`${image}-${index}`}
+              className="relative w-full aspect-3/4 overflow-hidden bg-gray-50">
+              <Image
+                src={image}
+                alt={`${product.title} - image ${index + 1}`}
+                fill
+                sizes="(max-width: 1024px) 25vw, 25vw"
+                className="object-cover"
+              />
+            </div>
+          ))}
+        </div>
         {/* Product Information */}
         <div className="min-w-0 md:sticky md:top-24 divide-primary divide-y">
           <div className="py-4">
@@ -96,16 +93,16 @@ const categoryId = product.categories?.[0]?.id;
 
             <h2 className="text-2xl uppercase">{product.title}</h2>
             {product.gender && (
-  <div className="mt-2">
-    <span className="inline-flex items-center rounded-full border border-gray-300 px-3 py-1 text-xs font-medium tracking-wider">
-      {product.gender === "UNISEX"
-        ? "UNISEX"
-        : product.gender === "MEN"
-          ? "MEN"
-          : "WOMEN"}
-    </span>
-  </div>
-)}
+              <div className="mt-2">
+                <span className="inline-flex items-center rounded-full border border-gray-300 px-3 py-1 text-xs font-medium tracking-wider">
+                  {product.gender === "UNISEX"
+                    ? "UNISEX"
+                    : product.gender === "MEN"
+                      ? "MEN"
+                      : "WOMEN"}
+                </span>
+              </div>
+            )}
 
             <div className="flex items-center gap-3 mt-3 flex-wrap">
               {isOnSale(product.discountPercent) ? (
@@ -134,10 +131,7 @@ const categoryId = product.categories?.[0]?.id;
             </div>
           </div>
 
-          <AddToCartSection
-            product={product}
-            categoryName={categoryName}
-          />
+          <AddToCartSection product={product} categoryName={categoryName} />
 
           <div className="py-4 space-y-4">
             <div className="flex items-center justify-between">
@@ -164,11 +158,8 @@ const categoryId = product.categories?.[0]?.id;
       </section>
 
       {categoryId && (
-  <SimilarProducts
-    id={product.id}
-    categoryId={categoryId}
-  />
-)}
+        <SimilarProducts id={product.id} categoryId={categoryId} />
+      )}
     </main>
   );
 }
